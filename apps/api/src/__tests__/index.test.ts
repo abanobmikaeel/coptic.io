@@ -53,18 +53,27 @@ describe('API Endpoints', () => {
 			expect(res.status).toBe(200)
 
 			const json = await res.json()
-			// During moveable seasons (like Great Lent), readings come from the
-			// Lenten Katameros and won't have a `reference` field. Outside of those
-			// seasons, the fixed Coptic calendar readings are returned with `reference`.
-			if (json.season) {
-				expect(json).toHaveProperty('season')
+			// `season` follows the liturgical calendar and can be set on any cycle (a weekday
+			// in the Nativity Fast reads from the annual cycle). Only the Sunday and moveable
+			// cycles name the day with `seasonDay`, and Holy Week has no readings yet.
+			if (json.readingsAvailable) expect(json).toHaveProperty('reference')
+			if (json.readingsAvailable && json.cycle !== 'annual') {
 				expect(json).toHaveProperty('seasonDay')
-			} else {
-				expect(json).toHaveProperty('reference')
 			}
 			expect(json).toHaveProperty('Synaxarium')
 			expect(json).toHaveProperty('celebrations')
 			expect(json).toHaveProperty('fullDate')
+		})
+
+		it('returns a season with annual readings on a Nativity Fast weekday', async () => {
+			const res = await app.request('/api/readings/2026-12-09')
+			expect(res.status).toBe(200)
+
+			const json = await res.json()
+			expect(json.cycle).toBe('annual')
+			expect(json.season).toBeDefined()
+			expect(json).toHaveProperty('reference')
+			expect(json).not.toHaveProperty('seasonDay')
 		})
 
 		it('should return readings for specific date', async () => {
