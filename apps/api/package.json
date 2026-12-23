@@ -33,7 +33,7 @@
 		"aws4fetch": "^1.0.20",
 		"graphql": "^16.12.0",
 		"graphql-yoga": "^5.24.6",
-		"hono": "^4.13.16",
+		"hono": "^4.13.26",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
